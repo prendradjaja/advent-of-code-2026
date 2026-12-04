@@ -11,6 +11,7 @@
 SHELL=/bin/bash
 
 run:
+	@clear
 	@./s.py in
 
 test:
@@ -21,4 +22,5 @@ copy-last:
 	./s.py in | tee >(tail -n1 | pbcopy)
 
 example:
+	@clear
 	@./s.py ex
