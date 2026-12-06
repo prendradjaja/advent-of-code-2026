@@ -15,16 +15,11 @@ COUNT_COLORS = 6
 R, O, Y, G, B, V = range(COUNT_COLORS)
 
 def main(text):
-    '''
-    >>> main('obbvb')
-    16
-    >>> main('roygbv')
-    11
-    >>> main('vbgyor')
-    30
-    >>> main('vvvvvv')
-    35
-    '''
+    desired_order = 'rvbgyo'
+    text = ''.join(sorted(text, key = lambda ch: desired_order.index(ch)))
+    return part1(text)
+
+def part1(text):
     color = R
     answer = 0
     for instruction in text:
