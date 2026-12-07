@@ -177,6 +177,10 @@ def orient_image(image):
     image = translate_r(image, target['1'][0] - image['1'][0])
     image = translate_c(image, target['1'][1] - image['1'][1])
 
+    # Check that we have indeed oriented the image correctly
+    for light_id in ['1', '2', '3']:
+        assert image[light_id] == target[light_id]
+
     return image
 
 def abs_each(tpl):
