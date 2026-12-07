@@ -16,19 +16,15 @@ TARGETS = {
         '1': (11, 20),
         '2': (10, 22),
         '3': (12, 20),
-        'answer': '7',
+        'answer_light': '7',
     },
     'in': {
         '1': (47, 30),
         '2': (29, 59),
         '3': (56, 35),
-        'answer': '2026',
+        'answer_light': '2026',
     },
 }
-
-SHOW_DEBUG_LOGS = False
-# SHOW_DEBUG_LOGS = True
-
 
 INPUT_PATH = sys.argv[1]
 
@@ -47,7 +43,7 @@ def main():
     image = to_image(g)
     oriented = orient_image(image)
 
-    answer = oriented[TARGETS[INPUT_PATH]['answer']]
+    answer = oriented[TARGETS[INPUT_PATH]['answer_light']]
     print(*answer, sep=',')
 
 
@@ -60,7 +56,7 @@ def to_image(g):
     image = BidirectionalMap()
 
     corners = find_corners(g)
-    corners.sort()
+    corners.sort(reverse=True)
 
     first = corners[0]
     second = sorted(g.get_neighbors(first))[0]
@@ -152,39 +148,39 @@ def find_perimeter(g):
 ## orient_image() and helpers ----------------------------------------------------------------------
 
 def orient_image(image):
-    dprint('Original image:')
-    for light_id in ['1', '2', '3']:
-        dprint(f'  Light {light_id} is at {image[light_id]}')
-    dprint(f'  Offset 1 to 2 is: {subvec(image['2'], image['1'])}')
-
-    dprint('Target:')
     target = TARGETS[INPUT_PATH]
-    for light_id in ['1', '2', '3']:
-        dprint(f'  Light {light_id} is at {target[light_id]}')
-    dprint(f'  Offset 1 to 2 is: {subvec(target['2'], target['1'])}')
 
-    if INPUT_PATH == 'ex':
-        _ = image
-        _ = transpose(_)
-        _ = mirror_c(_)
-        _ = translate_r(_, target['1'][0] - _['1'][0])
-        _ = translate_c(_, target['1'][1] - _['1'][1])
-        actual = _
-    elif INPUT_PATH == 'in':
-        _ = image
-        _ = translate_r(_, target['1'][0] - _['1'][0])
-        _ = translate_c(_, target['1'][1] - _['1'][1])
-        actual = _
-    else:
-        1/0
+    diff = subvec(image['2'], image['1'])
+    target_diff = subvec(target['2'], target['1'])
+    if (
+        abs_each(diff) != abs_each(target_diff) and
+        abs_each(diff) == abs_each(target_diff)[::-1]
+    ):
+        image = transpose(image)
 
-    dprint('Actual')
-    for light_id in ['1', '2', '3']:
-        dprint(f'  Light {light_id} is at {actual[light_id]}')
-        assert actual[light_id] == target[light_id]
-    dprint(f'  Offset 1 to 2 is: {subvec(actual['2'], actual['1'])}')
+    diff = subvec(image['2'], image['1'])
+    target_diff = subvec(target['2'], target['1'])
+    if (
+        diff[0] != target_diff[0] and
+        diff[0] == -target_diff[0]
+    ):
+        image = mirror_r(image)
 
-    return actual
+    diff = subvec(image['2'], image['1'])
+    target_diff = subvec(target['2'], target['1'])
+    if (
+        diff[1] != target_diff[1] and
+        diff[1] == -target_diff[1]
+    ):
+        image = mirror_c(image)
+
+    image = translate_r(image, target['1'][0] - image['1'][0])
+    image = translate_c(image, target['1'][1] - image['1'][1])
+
+    return image
+
+def abs_each(tpl):
+    return tuple(abs(x) for x in tpl)
 
 def transformation(coords_transformer):
     def transform(image, *args):
@@ -280,10 +276,6 @@ class BidirectionalMap:
 
     def keys(self):
         yield from self._map
-
-def dprint(*args, **kwargs):
-    if SHOW_DEBUG_LOGS:
-        print(*args, **kwargs)
 
 if __name__ == '__main__':
     main()
