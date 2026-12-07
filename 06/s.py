@@ -49,11 +49,8 @@ def add_layer_to_image(image, g, first, second, offset):
     Warning: Mutates the input graph
     '''
     image_size = sqrt(g.order())  # size = width = height
-    print('Adding perimeter from', image_size)
-    # assert image_size > 1  # todo If we need the image_size == 1 case, then we'll maybe need to add some special-casing so `third` handling doesn't fail
     if image_size == 1:
         image.set(first, offset)
-        print(len(image._map) // 2)
         return
     perimeter = set(find_perimeter(g))
     perimeter_coordinates = list(generate_perimeter_coordinates(image_size, offset))
@@ -61,7 +58,6 @@ def add_layer_to_image(image, g, first, second, offset):
     vertex = first
     third = None  # The third vertex at this layer
     for pos in perimeter_coordinates:
-        # print(pos)
         image.set(vertex, pos)
 
         is_third = pos == perimeter_coordinates[2]
@@ -70,19 +66,13 @@ def add_layer_to_image(image, g, first, second, offset):
 
         vertex = get_next_vertex(vertex, g, image, perimeter, second, pos == perimeter_coordinates[0], pos == perimeter_coordinates[-1])
 
-    print(len(image._map) // 2)
-
-    # TODO Implement add_nth_layer_to_image(image, g, corner, second)
-    # Here's what we'll call it with...
     neighbors = g.get_neighbors(vertex)
     corner = sorted(w for w in neighbors if w not in perimeter)[0]
-    # print(f'{corner=}')
     neighbors = g.get_neighbors(corner)
     if image_size > 3:
         seconds = [w for w in neighbors if g.has_neighbor(third, w) and w not in perimeter]
         assert len(seconds) == 1
         second = seconds[0]
-        # print(f'{second=}')
     else:
         second = None
 
