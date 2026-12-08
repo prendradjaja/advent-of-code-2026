@@ -6,9 +6,6 @@ Usage:
 '''
 
 import sys
-# from util import *
-# from vector import Vector
-# import collections, collections as cl, itertools, itertools as it, math, random, sys, re, string, functools
 
 
 def main():
